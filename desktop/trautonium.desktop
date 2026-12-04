@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Trautonium
+GenericName=Elektronisches Instrument
+Comment=Mixtur-Trautonium zum Spielen auf dem Touchscreen
+Exec=@BIN@
+Icon=trautonium
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+StartupWMClass=Trautonium
