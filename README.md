@@ -82,6 +82,7 @@ docs/                   die fertige Web-App, direkt auslieferbar
   worklet.js            AudioWorklet und Rückfallebene
   ios-audio.js          Ton trotz Stummmodus auf iPhone und iPad
 deploy/nginx.conf       Konfiguration für das Docker-Image nginx:alpine
+desktop/                Desktop-App für Linux: Starter, Installation, Startmenü-Eintrag
   trautonium.wasm       übersetzte Engine (eingecheckt)
 tests/engine.test.mjs   Tests der Engine (Tonhöhe, Untertöne, Pegel, Stabilität)
 tests/browser-smoke.cjs Rauchtest im echten Browser
@@ -186,6 +187,34 @@ geändert hat.
 
 **Prüfen:** `TRAUTONIUM_URL=http://<server>:8088/ make smoke` spielt die
 installierte Seite im Browser an.
+
+## Als Desktop-App unter Linux (z. B. Omarchy mit Touch-Display)
+
+`desktop/` macht aus dem Instrument eine App im Startmenü. Sie läuft offline
+und ohne HTTPS: Ein kleiner Python-Webserver liefert die Dateien nur an
+`127.0.0.1` aus, wo der Browser die Seite als sicher behandelt. Chromium zeigt
+sie im App-Modus als eigenes Fenster ohne Adressleiste. Schließt man das
+Fenster, endet auch der Server.
+
+```sh
+git clone -b main https://github.com/zucchini-komm-bambini/ProlificPotato.git
+cd ProlificPotato
+./desktop/install.sh
+```
+
+Danach im App-Starter (unter Omarchy Super + Leertaste) „Trautonium“ wählen.
+Voraussetzungen sind `python3` und ein Chromium-Browser (`chromium`,
+`google-chrome` oder `brave`); Omarchy bringt beides mit. Installiert wird nur
+für den eigenen Benutzer unter `~/.local`, ohne root.
+
+- **Aktualisieren:** `git pull` im Repo, dann `./desktop/install.sh` erneut.
+- **Entfernen:** `./desktop/uninstall.sh` (löscht auch die gespeicherten
+  Einstellungen).
+- **Vollbild:** der Knopf oben rechts in der App, oder `trautonium
+  --start-fullscreen`; zusätzliche Argumente reicht der Starter an Chromium
+  weiter.
+- Die App nutzt fest Port 47719, weil die gespeicherten Einstellungen an der
+  Adresse hängen. Ein anderer Port: `TRAUTONIUM_PORT=… trautonium`.
 
 ## Browser
 

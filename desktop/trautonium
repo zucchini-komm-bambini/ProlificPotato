@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Startet das Trautonium als eigenes Fenster: kleiner Webserver nur auf
+# 127.0.0.1 (dort gilt die Seite als sicherer Kontext, AudioWorklet läuft)
+# und Chromium im App-Modus ohne Adressleiste. Endet das Fenster, endet
+# auch der Server.
+set -euo pipefail
+
+data="${XDG_DATA_HOME:-$HOME/.local/share}/trautonium"
+www="$data/www"
+port="${TRAUTONIUM_PORT:-47719}" # fester Port: Einstellungen hängen an der Adresse
+
+if [[ ! -f "$www/index.html" ]]; then
+  echo "Trautonium ist nicht installiert ($www fehlt)." >&2
+  exit 1
+fi
+
+browser=""
+for b in chromium google-chrome-stable google-chrome brave; do
+  if command -v "$b" >/dev/null; then browser="$b"; break; fi
+done
+if [[ -z "$browser" ]]; then
+  echo "Kein Chromium-Browser gefunden (chromium, google-chrome oder brave)." >&2
+  exit 1
+fi
+
+server=""
+if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+  python3 -m http.server --bind 127.0.0.1 --directory "$www" "$port" >/dev/null 2>&1 &
+  server=$!
+  trap 'kill "$server" 2>/dev/null' EXIT
+  for _ in $(seq 50); do
+    (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && break
+    sleep 0.1
+  done
+fi
+
+# Eigenes Profil: eigener Prozess, der bis zum Schließen läuft, und
+# Einstellungen getrennt vom normalen Browser.
+"$browser" \
+  --app="http://127.0.0.1:$port/" \
+  --user-data-dir="$data/profile" \
+  --class=Trautonium \
+  --no-first-run --no-default-browser-check \
+  --autoplay-policy=no-user-gesture-required \
+  --disable-pinch \
+  --overscroll-history-navigation=0 \
+  "$@"
